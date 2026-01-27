@@ -16,7 +16,8 @@ def write_key():
 
 
 def load_key():
-    return open("key.key", "rb").read()
+    with open("key.key", "rb") as file:
+        return file.read()
 
 
 def add(fernet):
@@ -26,6 +27,7 @@ def add(fernet):
     with open("passwords.txt", "a") as file:
         file.write(f"{login}|{encrypted_password}\n")
     print("Логин и пароль добавлены!")
+    
 
 
 def view(fernet):
@@ -47,7 +49,7 @@ def main():
 
     if os.path.exists('key.key'):
         print("Ключ не найден!")
-        
+
     key = load_key()
     fernet = Fernet(key)
     while True:

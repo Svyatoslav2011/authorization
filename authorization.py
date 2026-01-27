@@ -6,6 +6,7 @@ def get_fernet():
     key = load_key()
     return Fernet(key)
 
+
 def authorization(login, password, fernet):
     with open("passwords.txt", "r") as file:
         for line in file:
