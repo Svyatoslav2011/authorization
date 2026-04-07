@@ -2,36 +2,31 @@ from main import load_key
 from cryptography.fernet import Fernet
 
 
-def get_fernet():
-    key = load_key()
-    return Fernet(key)
-
-
-def authorization(login, password, fernet):
+def authorization(f):
+    login = input("Введите логин: ")
+    password = input("Введите пароль: ")
     with open("passwords.txt", "r") as file:
-        for line in file:
-            data = line.strip()
-            stored_login, encrypted_password = data.split("|")
-            if stored_login == login:
-                decrypted_password = fernet.decrypt(encrypted_password.encode()).decode()
-                if password == decrypted_password:
-                    return True
-                else:
-                    return False
-
+        lines = file.readlines()
+    for line in lines:
+        line = line.strip()
+        stored_login, encrypted_password = line.split("|")
+        if login == stored_login:
+            decrypted_password = f.decrypt(encrypted_password.encode()).decode()
+            if password == decrypted_password:
+                return True
+            else:
+                return False
+    return False
 
 def main():
-    fernet = get_fernet()
+    key = load_key()
+    f = Fernet(key)
     while True:
-        login = input("Введите логин: ")
-        password = input("Введите пароль: ")
-
-        if authorization(login, password, fernet):
-            print("Добро пожаловать!")
-            break
-        else:
-            print("Неверный логин или пароль!")
-
+         if authorization(f):
+             print("Доступ разрешён!")
+             break
+         else:
+             print("Ошибка! Попробуйте ещё раз")
 
 if __name__ == "__main__":
     main()
